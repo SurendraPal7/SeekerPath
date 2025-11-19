@@ -1,0 +1,237 @@
+SeekerPath — Project Documentation
+
+This document describes the SeekerPath project architecture, workflow, and the technology stack used. It is intended for contributors, maintainers, and reviewers to understand how the system is organized and how data flows through it.
+
+1. Project Summary
+
+Purpose: A job-seeker onboarding web app that guides job seekers through a chat-style wizard (language selection, name, age, qualification, skills), provides TTS/STT support in the browser, stores a local profile, and uses an OpenAI-powered backend for role matching and guidance.
+
+Type: Full-stack TypeScript (Vite + React front-end, Node/Express back-end)
+
+2. High-level Architecture
+
+Frontend (client):
+React app built with Vite. UI uses Tailwind CSS and Radix UI components. Client routes and pages live under client/src/pages and components under client/src/components.
+
+Backend (server):
+Minimal Express server in server/index.ts that serves the static build in production and exposes API endpoints consumed by the client. The backend integrates with the OpenAI API via server/openai-service.ts.
+
+Persistence:
+Profile data is stored in browser localStorage under the key jobSeekerProfile. No server-side persistent database is included in the current codebase.
+
+External:
+OpenAI API (requires OPENAI_API_KEY).
+
+User interaction flow:
+
+User opens the app
+
+Client renders chat onboarding page
+
+User selects language
+
+Client shows input + mic
+
+User answers sequential questions
+
+Client stores profile to localStorage and optionally calls server endpoints
+
+3. Tech Stack
+Frontend
+
+React + TypeScript
+
+Vite
+
+Tailwind CSS
+
+Radix UI
+
+lucide-react
+
+Browser Web Speech APIs (TTS & STT)
+
+Backend
+
+Node.js + TypeScript
+
+Express
+
+OpenAI official SDK
+
+dotenv
+
+Developer Tools
+
+tsx
+
+cross-env
+
+Vite + esbuild
+
+4. Repository Layout
+client/
+  src/
+    App.tsx
+    pages/chat-onboarding.tsx
+    components/
+
+server/
+  index.ts
+  openai-service.ts
+  routes.ts (if present)
+
+vite.config.ts
+package.json
+tsconfig.json
+
+5. Chat Onboarding Flow (detailed)
+
+The chat flow (in client/src/pages/chat-onboarding.tsx) uses a step state:
+
+Step 0 — Language selection
+
+Welcome bot message + language buttons. No input yet.
+
+Step 1 — Name
+
+Bot asks user’s name → input becomes visible.
+
+Step 2 — Age
+
+Bot asks age → number extracted from text.
+
+Step 3 — Qualification
+
+Grid of preset buttons + custom input.
+
+Step 4 — Skills
+
+Grid of skill buttons, allows multi-select.
+"Edit Qualification" button returns to Step 3.
+
+Step 5 — Complete
+
+Profile saved to localStorage → redirect to /roles.
+
+Implementation notes:
+
+Messages stored as { from: 'bot' | 'user', text, textHi? }.
+
+Bot messages include bilingual content.
+
+TTS: via speechSynthesis.
+
+STT: via SpeechRecognition / webkitSpeechRecognition.
+
+6. OpenAI Integration
+
+getOpenAIClient() in server/openai-service.ts initializes OpenAI client lazily.
+
+Requires OPENAI_API_KEY in .env.
+
+Server routes call OpenAI → return AI suggestions to client.
+
+Security: .env is ignored from version control.
+
+7. Running Locally
+1. Navigate to inner project folder:
+Set-Location 'C:\Users\<you>\Downloads\SeekerPath\SeekerPath'
+
+2. Install dependencies:
+npm install
+
+3. Create and edit .env:
+copy .env.example .env
+
+4. Start development:
+npm run dev
+
+5. Build for production:
+npm run build
+npm start
+
+8. Data Flow
+
+User input → UI captures text/speech
+
+Message saved to messages state
+
+State updates (name, age, qualification, skills)
+
+On final step → saved to localStorage
+
+Client may call server for role suggestions
+
+Server requests OpenAI and returns response
+
+9. UI & Accessibility Notes
+
+All buttons follow Radix/Tailwind accessible conventions
+
+TTS/STT optional if browser supports them
+
+If STT unavailable → fallback message shown
+
+10. Troubleshooting & Common Issues
+OpenAI “Missing credentials”
+
+Check .env has OPENAI_API_KEY
+
+Restart server
+
+NODE_ENV issue on Windows
+
+Handled using cross-env in scripts
+
+Chat scroll problems
+
+Container uses overflow-hidden unless content overflows
+
+Clear browser cache if stuck
+
+Git remote lookup errors
+
+Example:
+
+fatal: unable to look up gitsafe (port 5418)
+
+
+Fix:
+
+git remote -v
+git remote remove gitsafe-backup
+git remote add origin https://github.com/your/repo.git
+
+11. Tests & Validation
+
+Currently no automated tests.
+Manual checks should include:
+
+All chat steps
+
+STT/TTS
+
+Profile modal editing
+
+Role suggestion calls
+
+12. Future Improvements
+
+Add real database
+
+Add automated tests (Jest/Playwright)
+
+Improve localization
+
+Real-time indicators for AI requests
+
+13. Contribution Guidelines
+
+Fork → create branch (feature/x, fix/y)
+
+Keep changes focused
+
+Run locally using npm run dev
+
+Submit PR with description and verification steps
