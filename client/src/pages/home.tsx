@@ -37,7 +37,7 @@ export default function Home() {
           <p className="mb-8 max-w-2xl text-lg text-white/90 md:text-xl">
             Discover roles that match your skills. Get a simple roadmap to become job-ready. Find opportunities designed for you.
           </p>
-          <Link href="/profile">
+          <Link href="/chat">
             <Button 
               size="lg" 
               className="h-14 rounded-full px-8 text-base font-medium shadow-lg"

@@ -1,8 +1,16 @@
 import OpenAI from "openai";
 import { JobSeeker, JobRole, LearningRoadmap, LearningStep, JobListing } from "@shared/schema";
 
-// the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+// Lazily create OpenAI client so environment variables (like from dotenv) are
+// available before the client is constructed. This avoids initialization order
+// problems during module import in production builds.
+function getOpenAIClient(): OpenAI {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    throw new Error("OPENAI_API_KEY is not set. Set it in your environment or in a .env file.");
+  }
+  return new OpenAI({ apiKey });
+}
 
 const JOB_ROLES_DATABASE = [
   {
@@ -103,6 +111,7 @@ Respond in JSON format:
 }`;
 
   try {
+    const openai = getOpenAIClient();
     const response = await openai.chat.completions.create({
       model: "gpt-5",
       messages: [
@@ -192,6 +201,7 @@ Respond in JSON format:
 }`;
 
   try {
+    const openai = getOpenAIClient();
     const response = await openai.chat.completions.create({
       model: "gpt-5",
       messages: [
